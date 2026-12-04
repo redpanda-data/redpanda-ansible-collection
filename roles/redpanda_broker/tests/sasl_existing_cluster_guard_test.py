@@ -222,8 +222,7 @@ def test_start_redpanda_runs_the_guard_before_changing_a_running_cluster():
         tasks,
         lambda t: str(t.get('ansible.builtin.include_tasks', '')).endswith('check-sasl-superuser.yml'),
         'include of check-sasl-superuser.yml')
-    started = _task_index(tasks, lambda t: t.get('name') == 'Start redpanda (standard)',
-                          "'Start redpanda (standard)'")
+    started = _task_index(tasks, lambda t: t.get('name') == 'Start redpanda', "'Start redpanda'")
     cluster_config = _task_index(tasks, lambda t: t.get('name') == 'Set cluster config (for running cluster updates)',
                                  "'Set cluster config (for running cluster updates)'")
     node_config = _task_index(tasks, lambda t: t.get('name') == 'Generate Node config - post-bootstrap runs',

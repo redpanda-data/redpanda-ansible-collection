@@ -54,6 +54,11 @@ GENERATED_MEMBERS = {'MANIFEST.json', 'FILES.json'}
 # are gitignored; none of them, committed or not, belongs in the artifact.
 ROLE_TEST_INVENTORY = 'roles/*/tests/inventory'
 
+# Development scaffolding that galaxy.yml's build_ignore keeps out of the
+# artifact even when it is committed; the two lists must agree.
+DEV_SCAFFOLDING = ('Makefile', 'roles/*/Dockerfile', 'roles/*/Makefile',
+                   'roles/*/docker-compose.yml', 'roles/*/tests/*', '*.tar.gz', '*.cld')
+
 # A stand-in Galaxy API key; no make output may contain it.
 PLANTED_TOKEN = 'planted-galaxy-token-0f3a9c'
 
@@ -62,13 +67,15 @@ def _ships(tracked_path):
     """Committed files that belong in the artifact.
 
     galaxy.yml is folded into MANIFEST.json rather than shipped, the
-    repository's own tests/ tree is development tooling, and role test
-    inventories are kept out whether or not they are committed.
+    repository's own tests/ tree and the per-role test scaffolding are
+    development tooling, and role test inventories are kept out whether or
+    not they are committed.
     """
     return not (_is_dot_path(tracked_path)
                 or tracked_path == 'galaxy.yml'
                 or tracked_path.startswith('tests/')
-                or fnmatch.fnmatch(tracked_path, ROLE_TEST_INVENTORY))
+                or fnmatch.fnmatch(tracked_path, ROLE_TEST_INVENTORY)
+                or any(fnmatch.fnmatch(tracked_path, pat) for pat in DEV_SCAFFOLDING))
 
 
 def _git(repo, *args):
