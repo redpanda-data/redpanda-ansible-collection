@@ -48,26 +48,20 @@ homepage: https://redpanda.com/
 # The URL to the collection issue tracker
 issues: https://github.com/redpanda-data/redpanda-ansible-collection/issues
 
-# Development scaffolding must not ship in the built artifact: the builder
-# packages the whole working tree (it does not consult .gitignore), so an
-# unlisted local .venv or IDE state would otherwise land on Galaxy.
+# ansible-galaxy packages the whole directory it builds and does not consult
+# .gitignore. Release builds go through `make build`, which builds from a
+# `git archive` of HEAD so only committed files can ship; these patterns are
+# the backstop for a direct `ansible-galaxy collection build`. Patterns match
+# the path relative to the collection root, and `*` also matches `/`.
 build_ignore:
-  - .venv
-  - .ansible
-  - .idea
-  - .logs
-  - .claude
-  - .pytest_cache
-  - .run
-  - .buildkite
-  - .github
-  - .gitignore
-  - .ansible-lint
-  - tests
-  - Makefile
+  - ".*"        # top-level dot-paths: .claude, .venv, .idea, .ansible, .env, ...
+  - "*/.*"      # dot-paths at any depth: roles/*/.pytest_cache, ...
   - "*.tar.gz"
   - "*.cld"
+  - "dist"
+  - "tests"
+  - "Makefile"
   - "roles/*/Dockerfile"
   - "roles/*/Makefile"
   - "roles/*/docker-compose.yml"
-  - "roles/*/tests"
+  - "roles/*/tests"   # test harnesses; the inventories name real hosts and their connection secrets

@@ -89,15 +89,23 @@ Changelog fragments (antsibull-changelog) are expected with changes; see `change
 
 ### Releasing
 
-Bump `version` in `galaxy.yml` (repo root), generate the changelog, then build and publish:
+Bump `version` in `galaxy.yml`, generate the changelog, commit both, and publish from that commit:
 
 ```shell
 antsibull-changelog release --version <version>
-ansible-galaxy collection build
-ansible-galaxy collection publish redpanda-cluster-*.tar.gz --token <YOUR_API_KEY> -s https://galaxy.ansible.com/api/
+make publish
 ```
 
-Publishing requires [permissions on the Galaxy namespace](https://galaxy.ansible.com/ui/namespaces/redpanda/).
+`make publish` is the only supported way to release. It builds the artifact from a `git archive` of `HEAD`, so only
+committed files can ship, refuses an artifact that carries any dot-path, and uploads that verified artifact. It
+prompts for an [API key from Ansible Galaxy](https://galaxy.ansible.com/me/preferences) without echoing it; set
+`ANSIBLE_GALAXY_API_KEY` to skip the prompt. You need
+[appropriate permissions](https://galaxy.ansible.com/docs/contributing/namespaces.html#adding-administrators-to-a-namespace)
+on the namespace.
+
+Do not run `ansible-galaxy collection build` in a working tree and publish the result: it packages the whole
+directory, including untracked and gitignored local state. To inspect an artifact without publishing it, run
+`make verify-artifact`; the result lands in `dist/`.
 
 ## Troubleshooting
 

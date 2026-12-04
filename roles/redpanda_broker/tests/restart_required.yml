@@ -8,7 +8,7 @@
     sasl_superuser_username: admin
     sasl_superuser_password: test-password
     # kafka_enable_authorization, is_initialized, nodeconfig_result,
-    # package_result and restart_node are supplied per test case via extravars.
+    # redpanda_broker_package_upgraded and restart_node are supplied per test case via extravars.
   tasks:
     # The "always" tag ensures this include_tasks directive itself is not
     # skipped by --tags filtering. Once included, Ansible applies --tags

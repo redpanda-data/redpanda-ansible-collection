@@ -52,14 +52,19 @@ steps:
       - docker-compose#v5.2.0:
           config: roles/sysctl_setup/docker-compose.yml
           run: testctr
-  - label: "lint, packaging and docs checks"
+  - label: "lint, changelog and docs checks"
     command: |
       # Pinned: a floating ansible-lint means unrelated tool releases can
       # break the build (new rules land in minor versions). Bump deliberately.
       pip install --quiet 'ansible-lint==26.8.0' 'antsibull-changelog==0.35.1' pytest pyyaml
       ansible-lint -c .ansible-lint
       antsibull-changelog lint
-      python3 -m pytest tests/packaging/ tests/docs/ -q
+      python3 -m pytest tests/docs/ -q
     plugins:
       - docker#v5.8.0:
           image: "python:3.12"
+  - label: "packaging tests"
+    plugins:
+      - docker-compose#v5.2.0:
+          config: tests/packaging/docker-compose.yml
+          run: testctr

@@ -202,6 +202,10 @@
     state: started
   tags: [broker_start_sasl, broker_start_standard]
 
+- name: Check that SASL can be enabled on an existing cluster
+  ansible.builtin.include_tasks: check-sasl-superuser.yml
+  tags: [broker_check_sasl_superuser]
+
 # every node must have a unique node id. we extract it for use elsewhere
 #
 # Empty output must fail the task rather than fall through: `stdout | int`
@@ -495,11 +499,12 @@
 #    AND
 #    The restart_node variable has not been set to false by the user
 #
-# package_result.changed covers both apt (single result dict) and the dnf
-# loop (aggregate changed); string-matching stdout fragments does not.
+# redpanda_broker_package_upgraded is set by the install tasks only when the broker
+# already had cluster data, so a fresh install never queues a restart here.
 - name: Establish whether restart required
   ansible.builtin.set_fact:
-    restart_required: '{{ ("true" in (restart_required_rc.stdout | default("")) or (is_initialized and (nodeconfig_result.changed or (package_result.changed | default(false))))) and (restart_node | default("true") | bool) }}'
+    restart_required: '{{ ("true" in (restart_required_rc.stdout | default("")) or (is_initialized and (nodeconfig_result.changed
+      or (redpanda_broker_package_upgraded | default(false) | bool)))) and (restart_node | default("true") | bool) }}'
   tags: [broker_restart_required]
 
 # serial: 1 would be the proper solution here, but that can only be set on play level
